@@ -1,0 +1,108 @@
+:root {
+  color-scheme: dark;
+  --tinta: #0f2f47; --panel: rgba(13, 42, 64, 0.80); --crema: #fff1d2; --coral: #ff6f52; --agua: #7fe0dc;
+  font: 16px/1.4 "Trebuchet MS", "Segoe UI", "Helvetica Neue", Verdana, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #2a86cf; color: var(--crema); }
+[hidden] { display: none !important; }
+#lienzo, #lienzo canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#lienzo { cursor: grab; touch-action: none; }
+#lienzo.arrastrando { cursor: grabbing; }
+p, h1, h2, ul, dl, dd { margin: 0; padding: 0; }
+button, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--agua); outline-offset: 2px; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
+#hud button { pointer-events: auto; }
+
+/* Rosa de los vientos */
+#brujula { position: absolute; top: 14px; right: 14px; width: 206px; padding: 8px 8px 12px; text-align: center; background: var(--panel); border-radius: 18px; }
+#brujula svg { display: block; width: 100%; }
+.esfera { fill: rgba(5, 24, 40, 0.55); stroke: var(--crema); stroke-width: 2.5; }
+.muerta { fill: rgba(255, 111, 82, 0.30); }
+#rosa text { fill: var(--crema); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+#rosa text.norte { fill: var(--coral); }
+#rosa .raya { stroke: rgba(255, 241, 210, 0.55); stroke-width: 2; }
+#rosa .isla circle { fill: #8ccb55; stroke: var(--tinta); stroke-width: 2; }
+.asta { stroke: var(--agua); stroke-width: 7; stroke-linecap: round; }
+.punta { fill: var(--agua); }
+.silueta > path { fill: #b9723f; stroke: var(--crema); stroke-width: 2; }
+#silueta-velas path { stroke: #ffffff; stroke-width: 5; stroke-linecap: round; }
+.proa { fill: var(--coral); }
+#viento-fuerza { white-space: nowrap; font-size: 17px; font-weight: 700; }
+#viento-nombre { font-size: 14px; }
+#rumbo-viento { margin-top: 6px; font-size: 15px; font-weight: 700; color: var(--agua); }
+#rumbo-viento.mal { color: #ff9c85; }
+
+/* Cuadro de mando */
+#cuadro { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: grid; grid-template-columns: 150px 118px 150px; align-items: center; padding: 10px 14px; background: var(--panel); border-radius: 18px; text-align: center; }
+.bloque { display: grid; gap: 5px; justify-items: center; font-size: 14px; }
+.etiqueta { font-size: 13px; opacity: 0.8; }
+.velocidad { gap: 0; }
+.velocidad b { font-size: 42px; line-height: 1; font-variant-numeric: tabular-nums; }
+#niveles { display: flex; gap: 5px; align-items: flex-end; height: 26px; }
+#niveles i { width: 18px; border-radius: 3px 3px 7px 3px; background: rgba(255, 241, 210, 0.20); transition: background 0.3s; }
+#niveles i:nth-child(1) { height: 11px; } #niveles i:nth-child(2) { height: 16px; } #niveles i:nth-child(3) { height: 21px; } #niveles i:nth-child(4) { height: 26px; }
+#niveles i.on { background: var(--crema); }
+#timon { position: relative; width: 122px; height: 26px; }
+#timon::before { content: ""; position: absolute; inset: 11px 0; border-radius: 4px; background: rgba(255, 241, 210, 0.25); }
+#timon::after { content: ""; position: absolute; left: 50%; top: 5px; width: 2px; height: 16px; margin-left: -1px; background: rgba(255, 241, 210, 0.7); }
+#timon i { position: absolute; z-index: 1; left: 50%; top: 3px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--coral); border: 3px solid var(--crema); }
+#modo-velas { grid-column: 1 / -1; margin-top: 6px; font-size: 14px; }
+#modo-velas.manual { color: var(--agua); font-weight: 700; }
+
+/* Botones y ayuda */
+#botones { position: absolute; top: 14px; left: 14px; display: flex; gap: 8px; }
+#botones button { min-height: 40px; padding: 6px 14px; border: 0; border-radius: 12px; background: var(--panel); cursor: pointer; }
+#botones button:hover { background: rgba(13, 42, 64, 0.95); }
+#ayuda { position: absolute; top: 66px; left: 14px; padding: 14px 18px; background: var(--panel); border-radius: 18px; font-size: 15px; }
+#ayuda dl { display: grid; grid-template-columns: auto auto; gap: 5px 14px; }
+#ayuda dt { font-weight: 700; color: var(--agua); }
+
+#consejo { position: absolute; left: 50%; bottom: 158px; transform: translateX(-50%); max-width: min(560px, 90vw); padding: 8px 18px; background: var(--panel); border-radius: 14px; font-size: 16px; text-align: center; opacity: 0; transition: opacity 0.4s; }
+#consejo.visible { opacity: 1; }
+#cartel { position: absolute; top: 13%; left: 50%; transform: translate(-50%, -12px); text-align: center; opacity: 0; transition: opacity 0.9s, transform 0.9s; text-shadow: 0 2px 0 var(--tinta), 0 0 18px rgba(8, 32, 52, 0.75); }
+#cartel.visible { opacity: 1; transform: translate(-50%, 0); }
+#cartel strong { display: block; font-size: 42px; line-height: 1.1; }
+#cartel span { font-size: 18px; }
+
+/* Portada */
+#portada { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 18px; padding: 0 clamp(24px, 8vw, 120px); background: linear-gradient(90deg, rgba(9, 40, 66, 0.84), rgba(9, 40, 66, 0.55) 38%, rgba(9, 40, 66, 0) 68%); transition: opacity 0.7s; }
+#portada.fuera { opacity: 0; pointer-events: none; }
+#portada h1 { max-width: 7em; font-size: clamp(46px, 8vw, 92px); line-height: 0.95; font-weight: 700; text-shadow: 0 4px 0 var(--tinta); }
+#portada p { max-width: 24em; font-size: 20px; }
+#portada ul { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; }
+kbd { display: inline-block; margin-right: 4px; padding: 3px 9px; border-radius: 7px; background: var(--crema); color: var(--tinta); font: inherit; font-weight: 700; box-shadow: 0 3px 0 #b98d5c; }
+#zarpar, dialog button, #aviso button { min-height: 44px; padding: 10px 22px; border: 0; border-radius: 14px; background: #c93f27; color: #fff; font-weight: 700; cursor: pointer; }
+#zarpar { font-size: 24px; padding: 14px 40px; box-shadow: 0 5px 0 #86230f; }
+#zarpar:hover, dialog button:hover, #aviso button:hover { background: #d84a31; }
+#zarpar:active { transform: translateY(4px); box-shadow: 0 1px 0 #86230f; }
+#zarpar:disabled { background: #47667c; box-shadow: none; cursor: wait; }
+
+/* Opciones */
+dialog { width: min(460px, 94vw); max-height: 94vh; overflow: auto; padding: 22px 26px; border: 0; border-radius: 22px; background: #123c5a; color: var(--crema); }
+dialog::backdrop { background: rgba(5, 24, 40, 0.5); }
+dialog h2 { margin-bottom: 12px; font-size: 32px; line-height: 1.1; }
+fieldset { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 6px; padding: 10px 14px 14px; border: 2px solid rgba(255, 241, 210, 0.3); border-radius: 14px; }
+fieldset label { display: flex; align-items: center; gap: 6px; min-height: 36px; cursor: pointer; }
+.fila { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; }
+input { accent-color: var(--coral); }
+input[type=radio], input[type=checkbox] { width: 20px; height: 20px; }
+input[type=range] { width: 180px; }
+select { min-height: 40px; padding: 4px 10px; border: 0; border-radius: 10px; background: #0b2a41; }
+.acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+dialog button.secundario, #aviso button.cerrar { background: rgba(255, 241, 210, 0.16); color: var(--crema); }
+
+#aviso { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 3; display: flex; width: max-content; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; max-width: 92vw; padding: 10px 14px; border-radius: 16px; background: #123c5a; }
+#fallo { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: 24px; background: #123c5a; }
+#fallo div { max-width: 34em; font-size: 18px; }
+#fallo h2 { margin-bottom: 10px; }
+
+@media (max-width: 720px), (max-height: 560px) {
+  #brujula { width: 146px; } #viento-nombre { display: none; } #viento-fuerza { white-space: normal; font-size: 15px; }
+  #cuadro { grid-template-columns: 112px 92px 112px; padding: 8px; bottom: 8px; } .velocidad b { font-size: 32px; } #timon { width: 96px; }
+  #consejo { bottom: 140px; font-size: 14px; } #cartel { top: 30%; } #cartel strong { font-size: 28px; }
+  #botones { flex-direction: column; } #ayuda { top: 150px; }
+}
+@media (prefers-reduced-motion: reduce) { #cartel, #consejo, #portada { transition: none; } }

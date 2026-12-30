@@ -124,9 +124,10 @@ No hace falta compilar nada: los archivos se publican tal cual.
 | `js/viento.js`, `js/olas.js`, `js/terreno.js` | viento, oleaje y forma de las islas |
 | `js/barco.js`, `js/velas.js` | modelo del barco y velas |
 | `js/mar.js`, `js/espuma.js` | dibujo del agua, estela y salpicaduras |
-| `js/cielo.js`, `js/islas.js`, `js/fauna.js` | cielo, islas y animales |
+| `js/cielo.js`, `js/islas.js`, `js/fauna.js`, `js/rayas.js` | cielo, islas, animales y rayas de viento |
+| `js/mundo.js` | reúne todo lo que se dibuja y lo rehace al cambiar la calidad |
 | `js/camara.js`, `js/controles.js`, `js/interfaz.js`, `js/sonido.js` | cámara, teclas, pantalla y audio |
-| `js/dibujo.js` | materiales de dibujo animado y utilidades |
+| `js/dibujo.js`, `js/util.js` | materiales de dibujo animado y utilidades |
 | `vendor/three/` | la librería Three.js, incluida para no depender de otras webs |
 | `pruebas/` | comprobaciones automáticas |
 

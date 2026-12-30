@@ -1,0 +1,11 @@
+{
+  "name": "viento-y-madera",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Juego 3D de navegación a vela para el navegador",
+  "type": "module",
+  "scripts": {
+    "test": "node --test pruebas/fisica.test.js",
+    "prueba-arranque": "node pruebas/arranque.js"
+  }
+}

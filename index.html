@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Viento y Madera</title>
+<meta name="claude:search" content="Juego 3D de navegación a vela para navegador, con aspecto de dibujos animados. El jugador lleva un barco de madera, abre y cierra velas, usa el timón y aprovecha el viento para viajar entre tres islas. Tiene día y noche, gaviotas, delfines y sonido.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Juego 3D de navegación a vela. Lee el viento, abre las velas y viaja entre islas.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M15 3v18H5z' fill='%23e8583e'/%3E%3Cpath d='M17 7v14h9z' fill='%23fff1d2' stroke='%230f2f47'/%3E%3Cpath d='M3 23h26l-5 6H8z' fill='%23a9653a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/estilo.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<body>
+<div id="lienzo"></div>
+
+<div id="hud" hidden>
+  <section id="brujula" aria-label="Rosa de los vientos">
+    <svg viewBox="-110 -110 220 220" aria-hidden="true">
+      <circle r="100" class="esfera"/>
+      <g id="zona-muerta"><path class="muerta"/></g>
+      <g id="rosa"></g>
+      <g id="flecha-viento"><path d="M0,-92 L0,-50" class="asta"/><path d="M-13,-60 L0,-34 L13,-60 L0,-53 Z" class="punta"/></g>
+      <g class="silueta">
+        <path d="M0,-33 C13,-17 13,8 9,27 L-9,27 C-13,8 -13,-17 0,-33 Z"/>
+        <g id="silueta-velas"><path d="M-21,0 L21,0" transform="translate(0,-10)"/><path d="M-24,0 L24,0" transform="translate(0,9)"/></g>
+      </g>
+      <path d="M-6,-108 L6,-108 L0,-96 Z" class="proa"/>
+    </svg>
+    <p id="viento-fuerza"></p>
+    <p id="viento-nombre"></p>
+    <p id="rumbo-viento"></p>
+  </section>
+
+  <section id="cuadro" aria-label="Estado del barco">
+    <div class="bloque">
+      <span class="etiqueta">Velas</span>
+      <div id="niveles"><i></i><i></i><i></i><i></i></div>
+      <span id="velas-nombre"></span>
+    </div>
+    <div class="bloque velocidad"><b id="nudos">0,0</b><span class="etiqueta">nudos</span></div>
+    <div class="bloque">
+      <span class="etiqueta">Timón</span>
+      <div id="timon"><i></i></div>
+      <span id="timon-nombre"></span>
+    </div>
+    <div id="modo-velas"></div>
+  </section>
+
+  <nav id="botones">
+    <button id="b-opciones" type="button">Opciones</button>
+    <button id="b-ayuda" type="button">Ayuda</button>
+    <button id="b-sonido" type="button">Sonido: sí</button>
+  </nav>
+
+  <aside id="ayuda" hidden>
+    <dl>
+      <dt>W / S</dt><dd>abrir / cerrar velas</dd>
+      <dt>A / D</dt><dd>timón izquierda / derecha</dd>
+      <dt>Arrastrar</dt><dd>girar la cámara</dd>
+      <dt>Rueda</dt><dd>acercar o alejar</dd>
+      <dt>C</dt><dd>cámara detrás del barco</dd>
+      <dt>R</dt><dd>velas automáticas / manuales</dd>
+      <dt>Q / E</dt><dd>girar las velas (manual)</dd>
+      <dt>M</dt><dd>silenciar</dd>
+      <dt>H</dt><dd>ver u ocultar esta ayuda</dd>
+      <dt>Esc</dt><dd>pausa y opciones</dd>
+    </dl>
+  </aside>
+
+  <p id="consejo" role="status"></p>
+  <div id="cartel"><strong></strong><span></span></div>
+</div>
+
+<div id="aviso" hidden><span></span><button type="button"></button><button type="button" class="cerrar" aria-label="Cerrar aviso">No, gracias</button></div>
+
+<main id="portada">
+  <h1>Viento y Madera</h1>
+  <p>Mira de dónde sopla, abre las velas y pon rumbo a las islas.</p>
+  <button id="zarpar" type="button" disabled>Preparando el barco…</button>
+  <ul>
+    <li><kbd>W</kbd><kbd>S</kbd> velas</li>
+    <li><kbd>A</kbd><kbd>D</kbd> timón</li>
+    <li><kbd>Ratón</kbd> cámara y zoom</li>
+  </ul>
+</main>
+
+<dialog id="opciones">
+  <h2>Pausa</h2>
+  <fieldset><legend>Calidad gráfica</legend>
+    <label><input type="radio" name="calidad" value="baja"> Baja</label>
+    <label><input type="radio" name="calidad" value="media"> Media</label>
+    <label><input type="radio" name="calidad" value="alta"> Alta</label>
+  </fieldset>
+  <label class="fila">Volumen <input id="o-volumen" type="range" min="0" max="100"></label>
+  <label class="fila"><span>Hora del día <output id="o-hora-texto"></output></span> <input id="o-hora" type="range" min="0" max="23.9" step="0.1"></label>
+  <label class="fila">Duración del día
+    <select id="o-dia"><option value="0">Parado</option><option value="6">6 minutos</option><option value="12">12 minutos</option><option value="24">24 minutos</option></select></label>
+  <label class="fila">La cámara gira con el barco <input id="o-seguir" type="checkbox"></label>
+  <label class="fila">Invertir el ratón en vertical <input id="o-invertir" type="checkbox"></label>
+  <div class="acciones"><button id="o-puerto" type="button" class="secundario">Volver al inicio</button><button id="o-seguir-jugando" type="button">Seguir navegando</button></div>
+</dialog>
+
+<div id="fallo" hidden><div><h2>El juego no ha podido arrancar</h2><p id="fallo-texto"></p></div></div>
+
+<script>
+// Si algo impide arrancar, se explica en lugar de dejar la pantalla vacía.
+window.mostrarFallo = function (texto) {
+  document.getElementById('fallo-texto').textContent = texto;
+  document.getElementById('fallo').hidden = false;
+};
+if (location.protocol === 'file:') mostrarFallo('Este juego no funciona abriendo el archivo directamente desde la carpeta. Ábrelo desde su dirección web de GitHub Pages.');
+</script>
+<script type="module" src="js/main.js" onerror="mostrarFallo('Falta algún archivo del juego. Recarga la página; si sigue igual, comprueba que se han subido todas las carpetas.')"></script>
+</body>
+</html>
